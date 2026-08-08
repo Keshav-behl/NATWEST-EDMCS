@@ -4,8 +4,11 @@ from app.models.hierarchy_edge import HierarchyEdge
 from app.models.hierarchy_set import HierarchySet
 from app.models.node import Node
 from app.models.node_property_value import NodePropertyValue
+from app.models.node_set import NodeSet
 from app.models.node_type import NodeType
 from app.models.property import Property
+from app.models.view import View, ViewViewpoint
+from app.models.viewpoint import Viewpoint
 
 __all__ = [
     "Application",
@@ -16,4 +19,8 @@ __all__ = [
     "NodePropertyValue",
     "HierarchySet",
     "HierarchyEdge",
+    "NodeSet",
+    "Viewpoint",
+    "View",
+    "ViewViewpoint",
 ]
