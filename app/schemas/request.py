@@ -37,3 +37,7 @@ class RequestItemRead(BaseModel):
     field: str | None
     old_value: str | None
     new_value: str | None
+
+
+class ApprovalDecisionRequest(BaseModel):
+    user_id: str

@@ -11,7 +11,15 @@ from app.schemas.request import (
     RequestItemRead,
     RequestRead,
 )
+from app.schemas.request import ApprovalDecisionRequest
 from app.schemas.validation import ValidationResult
+from app.services.approval import (
+    get_current_stage_approval,
+    has_remaining_pending_stage,
+    instantiate_approval_chain,
+    record_decision,
+)
+from app.services.permissions import get_request_application_id, user_has_role
 from app.services.request_engine import validate_request
 
 router = APIRouter(prefix="/requests", tags=["requests"])
@@ -103,6 +111,77 @@ def submit_request(request_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=422, detail=errors)
 
     request.status = "submitted"
+    instantiate_approval_chain(db, request)
+    db.commit()
+    db.refresh(request)
+    return request
+
+
+@router.post("/{request_id}/approve", response_model=RequestRead)
+def approve_request(
+    request_id: int, payload: ApprovalDecisionRequest, db: Session = Depends(get_db)
+):
+    request = db.get(Request, request_id)
+    if request is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if request.status != "submitted":
+        raise HTTPException(
+            status_code=409, detail="Only a submitted request can be approved"
+        )
+    if payload.user_id == request.created_by:
+        raise HTTPException(
+            status_code=403, detail="A requester cannot approve their own request"
+        )
+
+    application_id = get_request_application_id(db, request)
+    if not user_has_role(
+        db, payload.user_id, "approver", application_id
+    ) and not user_has_role(db, payload.user_id, "admin", application_id):
+        raise HTTPException(status_code=403, detail="User is not an approver for this scope")
+
+    approval = get_current_stage_approval(db, request)
+    if approval is None:
+        raise HTTPException(status_code=409, detail="No pending approval stage")
+
+    record_decision(db, approval, payload.user_id, "approved")
+
+    if not has_remaining_pending_stage(db, request):
+        request.status = "approved"
+
+    db.commit()
+    db.refresh(request)
+    return request
+
+
+@router.post("/{request_id}/reject", response_model=RequestRead)
+def reject_request(
+    request_id: int, payload: ApprovalDecisionRequest, db: Session = Depends(get_db)
+):
+    request = db.get(Request, request_id)
+    if request is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if request.status != "submitted":
+        raise HTTPException(
+            status_code=409, detail="Only a submitted request can be rejected"
+        )
+    if payload.user_id == request.created_by:
+        raise HTTPException(
+            status_code=403, detail="A requester cannot reject their own request"
+        )
+
+    application_id = get_request_application_id(db, request)
+    if not user_has_role(
+        db, payload.user_id, "approver", application_id
+    ) and not user_has_role(db, payload.user_id, "admin", application_id):
+        raise HTTPException(status_code=403, detail="User is not an approver for this scope")
+
+    approval = get_current_stage_approval(db, request)
+    if approval is None:
+        raise HTTPException(status_code=409, detail="No pending approval stage")
+
+    record_decision(db, approval, payload.user_id, "rejected")
+    request.status = "rejected"
+
     db.commit()
     db.refresh(request)
     return request
