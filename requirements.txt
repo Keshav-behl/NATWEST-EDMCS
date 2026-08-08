@@ -6,4 +6,5 @@ alembic
 pydantic
 python-dotenv
 pytest
+pytest-cov
 httpx

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: govchain
+          POSTGRES_PASSWORD: govchain
+          POSTGRES_DB: govchain
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U govchain"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://govchain:govchain@localhost:5432/govchain
+      TEST_DATABASE_URL: postgresql://govchain:govchain@localhost:5432/govchain_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create test database
+        run: PGPASSWORD=govchain psql -h localhost -U govchain -d govchain -c "CREATE DATABASE govchain_test;"
+
+      - name: Run Alembic migrations
+        run: alembic upgrade head
+
+      - name: Run tests with coverage
+        run: pytest --cov=app --cov-report=term-missing
