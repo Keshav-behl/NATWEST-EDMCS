@@ -12,6 +12,7 @@ from app.models.request_item import RequestItem
 from app.models.approval import Approval, ApprovalPolicy
 from app.models.audit_log import AuditLog
 from app.models.role import Role, UserRole
+from app.models.target_system_record import TargetSystemRecord
 from app.models.view import View, ViewViewpoint
 from app.models.viewpoint import Viewpoint
 
@@ -35,4 +36,5 @@ __all__ = [
     "ApprovalPolicy",
     "Approval",
     "AuditLog",
+    "TargetSystemRecord",
 ]

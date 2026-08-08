@@ -12,7 +12,8 @@ class RequestItem(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     request_id: Mapped[int] = mapped_column(ForeignKey("requests.id"), nullable=False)
     action: Mapped[str] = mapped_column(String, nullable=False)
-    node_id: Mapped[int | None] = mapped_column(ForeignKey("nodes.id"), nullable=True)
+    # not a FK: a delete request item must survive the node's own deletion
+    node_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     field: Mapped[str | None] = mapped_column(String, nullable=True)
     old_value: Mapped[str | None] = mapped_column(String, nullable=True)
     new_value: Mapped[str | None] = mapped_column(String, nullable=True)
