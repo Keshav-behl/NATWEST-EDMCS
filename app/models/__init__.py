@@ -7,6 +7,8 @@ from app.models.node_property_value import NodePropertyValue
 from app.models.node_set import NodeSet
 from app.models.node_type import NodeType
 from app.models.property import Property
+from app.models.request import Request
+from app.models.request_item import RequestItem
 from app.models.view import View, ViewViewpoint
 from app.models.viewpoint import Viewpoint
 
@@ -23,4 +25,6 @@ __all__ = [
     "Viewpoint",
     "View",
     "ViewViewpoint",
+    "Request",
+    "RequestItem",
 ]
