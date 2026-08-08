@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from app.api.applications import router as applications_router
 from app.api.dimensions import router as dimensions_router
 from app.api.node_types import router as node_types_router
+from app.api.nodes import router as nodes_router
 from app.api.properties import router as properties_router
 
 app = FastAPI(title="GOV-CHAIN")
@@ -11,6 +12,7 @@ app.include_router(applications_router)
 app.include_router(dimensions_router)
 app.include_router(node_types_router)
 app.include_router(properties_router)
+app.include_router(nodes_router)
 
 
 @app.get("/health")
