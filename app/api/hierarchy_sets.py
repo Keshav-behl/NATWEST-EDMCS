@@ -32,6 +32,7 @@ def create_hierarchy_set(payload: HierarchySetCreate, db: Session = Depends(get_
         name=payload.name,
         parent_node_type_id=payload.parent_node_type_id,
         child_node_type_id=payload.child_node_type_id,
+        max_depth=payload.max_depth,
     )
     db.add(hierarchy_set)
     db.commit()

@@ -18,6 +18,7 @@ def _to_read(node: Node) -> NodeRead:
     return NodeRead(
         id=node.id,
         node_type_id=node.node_type_id,
+        active=node.active,
         created_at=node.created_at,
         properties=properties,
     )
@@ -34,7 +35,7 @@ def create_node(payload: NodeCreate, db: Session = Depends(get_db)):
     except NodeValidationError as exc:
         raise HTTPException(status_code=422, detail=exc.errors)
 
-    node = Node(node_type_id=payload.node_type_id)
+    node = Node(node_type_id=payload.node_type_id, active=payload.active)
     db.add(node)
     db.flush()
 
@@ -92,6 +93,9 @@ def update_node(node_id: int, payload: NodeUpdate, db: Session = Depends(get_db)
             existing_value.value = value
         else:
             db.add(NodePropertyValue(node_id=node.id, property_id=prop.id, value=value))
+
+    if payload.active is not None:
+        node.active = payload.active
 
     db.commit()
     db.refresh(node)

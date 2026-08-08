@@ -19,6 +19,7 @@ class Property(Base):
     )
     regex: Mapped[str | None] = mapped_column(String, nullable=True)
     allowed_values: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    leaf_only: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     node_type: Mapped["NodeType"] = relationship(
         "NodeType", back_populates="properties"

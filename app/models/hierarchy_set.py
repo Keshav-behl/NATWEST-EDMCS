@@ -18,6 +18,7 @@ class HierarchySet(Base):
     child_node_type_id: Mapped[int] = mapped_column(
         ForeignKey("node_types.id"), nullable=False
     )
+    max_depth: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     edges: Mapped[list["HierarchyEdge"]] = relationship(
         "HierarchyEdge", back_populates="hierarchy_set", cascade="all, delete-orphan"

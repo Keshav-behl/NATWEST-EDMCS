@@ -31,6 +31,7 @@ def create_property(payload: PropertyCreate, db: Session = Depends(get_db)):
         unique_in_dimension=payload.unique_in_dimension,
         regex=payload.regex,
         allowed_values=payload.allowed_values,
+        leaf_only=payload.leaf_only,
     )
     db.add(property_)
     db.commit()

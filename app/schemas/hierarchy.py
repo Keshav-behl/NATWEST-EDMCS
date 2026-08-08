@@ -6,6 +6,7 @@ class HierarchySetCreate(BaseModel):
     name: str
     parent_node_type_id: int
     child_node_type_id: int
+    max_depth: int | None = None
 
 
 class HierarchySetRead(BaseModel):
@@ -16,6 +17,7 @@ class HierarchySetRead(BaseModel):
     name: str
     parent_node_type_id: int
     child_node_type_id: int
+    max_depth: int | None
 
 
 class HierarchyEdgeCreate(BaseModel):

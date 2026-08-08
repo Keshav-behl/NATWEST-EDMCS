@@ -9,6 +9,7 @@ class PropertyCreate(BaseModel):
     unique_in_dimension: bool = False
     regex: str | None = None
     allowed_values: list[str] | None = None
+    leaf_only: bool = False
 
 
 class PropertyRead(BaseModel):
@@ -22,3 +23,4 @@ class PropertyRead(BaseModel):
     unique_in_dimension: bool
     regex: str | None
     allowed_values: list[str] | None
+    leaf_only: bool
