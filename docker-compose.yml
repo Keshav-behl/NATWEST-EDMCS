@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: govchain
+      POSTGRES_PASSWORD: govchain
+      POSTGRES_DB: govchain
+    ports:
+      - "5432:5432"
+    volumes:
+      - govchain_pgdata:/var/lib/postgresql/data
+
+volumes:
+  govchain_pgdata:
