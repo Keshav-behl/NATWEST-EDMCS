@@ -5,6 +5,7 @@ from sqlalchemy import pool
 
 from alembic import context
 
+import app.models  # noqa: F401  registers all models on Base.metadata
 from app.core.config import DATABASE_URL
 from app.core.database import Base
 
