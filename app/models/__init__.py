@@ -1,5 +1,7 @@
 from app.models.application import Application
 from app.models.dimension import Dimension
+from app.models.hierarchy_edge import HierarchyEdge
+from app.models.hierarchy_set import HierarchySet
 from app.models.node import Node
 from app.models.node_property_value import NodePropertyValue
 from app.models.node_type import NodeType
@@ -12,4 +14,6 @@ __all__ = [
     "Property",
     "Node",
     "NodePropertyValue",
+    "HierarchySet",
+    "HierarchyEdge",
 ]
