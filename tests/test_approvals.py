@@ -78,7 +78,9 @@ def test_correct_role_approval_advances_stage(client):
         f"/requests/{ctx['request_id']}/approve", json={"user_id": "approver2@bank.com"}
     )
     assert r2.status_code == 200
-    assert r2.json()["status"] == "approved"
+    # Phase 9: final approval atomically commits the request rather than
+    # leaving it in an intermediate "approved" state.
+    assert r2.json()["status"] == "committed"
 
 
 def test_wrong_role_approval_rejected_with_403(client):

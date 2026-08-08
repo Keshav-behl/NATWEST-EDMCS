@@ -19,6 +19,7 @@ from app.services.approval import (
     instantiate_approval_chain,
     record_decision,
 )
+from app.services.commit import commit_request
 from app.services.permissions import get_request_application_id, user_has_role
 from app.services.request_engine import validate_request
 
@@ -146,7 +147,14 @@ def approve_request(
     record_decision(db, approval, payload.user_id, "approved")
 
     if not has_remaining_pending_stage(db, request):
-        request.status = "approved"
+        try:
+            commit_request(db, request, payload.user_id, approval.stage)
+        except Exception:
+            db.rollback()
+            raise HTTPException(
+                status_code=500,
+                detail="Commit failed; the approval was not recorded",
+            )
 
     db.commit()
     db.refresh(request)

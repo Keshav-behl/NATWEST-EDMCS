@@ -10,6 +10,7 @@ from app.models.property import Property
 from app.models.request import Request
 from app.models.request_item import RequestItem
 from app.models.approval import Approval, ApprovalPolicy
+from app.models.audit_log import AuditLog
 from app.models.role import Role, UserRole
 from app.models.view import View, ViewViewpoint
 from app.models.viewpoint import Viewpoint
@@ -33,4 +34,5 @@ __all__ = [
     "UserRole",
     "ApprovalPolicy",
     "Approval",
+    "AuditLog",
 ]
