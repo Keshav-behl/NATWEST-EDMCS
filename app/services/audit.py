@@ -29,7 +29,8 @@ def _entry_payload(
             new_value,
             actor,
             stage,
-            timestamp.isoformat(),
+            # Hash in UTC: the DB returns the session timezone, which may not be UTC.
+            timestamp.astimezone(timezone.utc).isoformat(),
             prev_hash,
         )
     )

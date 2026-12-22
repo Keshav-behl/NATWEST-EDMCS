@@ -1,3 +1,8 @@
+from datetime import datetime, timedelta, timezone
+
+from app.services.audit import _entry_payload
+
+
 def _setup_and_submit(client, properties_payload, stages=1):
     application_id = client.post("/applications", json={"name": "Cost Center App"}).json()[
         "id"
@@ -119,3 +124,12 @@ def test_audit_verify_detects_tampered_row(client, db_session):
     body = response.json()
     assert body["valid"] is False
     assert body["broken_at_id"] == first_row.id
+
+
+def test_audit_hash_does_not_depend_on_database_timezone():
+    utc_time = datetime(2026, 1, 1, 12, 0, tzinfo=timezone.utc)
+    ist_time = utc_time.astimezone(timezone(timedelta(hours=5, minutes=30)))
+    fields = (1, 1, 1, "code", None, "1001", "approver@bank.com", 1)
+    assert _entry_payload(*fields, utc_time, None) == _entry_payload(
+        *fields, ist_time, None
+    )
